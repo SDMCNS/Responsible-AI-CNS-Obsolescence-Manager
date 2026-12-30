@@ -78,3 +78,36 @@ npm run tauri dev
 ```
 
 *(Runs Vite on port `1434` / HMR `1435` and stores local data in `cns_assurance.sqlite`.)*
+
+---
+
+## Standards & Regulatory Architecture
+
+No single standard covers all technical, supply-chain, safety, cybersecurity, financial, and aviation-regulatory dimensions of CNS obsolescence management. The application combines six lifecycle/engineering standards with five European aviation regulatory instruments so each framework's blind spots are covered by the others (documented in detail in [`docs/standards/`](docs/standards/)):
+
+### Core Obsolescence & Asset Lifecycle Standards
+
+| Standard | Primary Role in App | Primary Gap Covered by Others | Documentation |
+|---|---|---|---|
+| **IEC 62402:2019** | Principal OMP lifecycle, policy, resolution options, and periodic review backbone | Lacks aviation DPO/SMS boundaries, COTS DMSMS tactics, and Part-IS cyber rules | [docs/standards/iec-62402-2019.md](docs/standards/iec-62402-2019.md) |
+| **US DoD SD-22** | Tactical DMSMS forecasting, COTS monitoring, and mitigation strategies | US defence acquisition framing; lacks EU conformity/DPO and enterprise CapEx governance | [docs/standards/dod-sd-22.md](docs/standards/dod-sd-22.md) |
+| **EN 9278:2018** | Aerospace configuration baseline control and Design Authority coordination | Airborne origin; lacks ground ATM/ANS service continuity and Part-IS cyber mandate | [docs/standards/en-9278-2018.md](docs/standards/en-9278-2018.md) |
+| **IAEA SSG-48** | Separates obsolescence from safety acceptability; no composite safety score | Nuclear-sector framing; lacks DMSMS mechanics, LCC, and EASA conformity routes | [docs/standards/iaea-ssg-48.md](docs/standards/iaea-ssg-48.md) |
+| **ISO 55001** | Portfolio line-of-sight, 9-category LCC, and Finance funding approval gate | Domain-agnostic; lacks engineering obsolescence criteria and aviation safety rules | [docs/standards/iso-55001.md](docs/standards/iso-55001.md) |
+| **IEC 60300 series** | Dependability, RAMT continuity, spares, and repair turnaround modelling | Not an EoS/obsolescence governance or cybersecurity standard | [docs/standards/iec-60300.md](docs/standards/iec-60300.md) |
+
+### European Aviation Regulatory Framework
+
+| Regulation | Primary Role in App | Boundary / Complementarity | Documentation |
+|---|---|---|---|
+| **Regulation (EU) 2018/1139** | EASA Basic Regulation essential requirements & ANSP accountability | High-level legal basis; implemented via 2017/373, 2023/1768, 2023/1769, and 2023/203 | [docs/standards/eu-2018-1139.md](docs/standards/eu-2018-1139.md) |
+| **Regulation (EU) 2017/373** | ANSP functional-system change safety (`ATM/ANS.OR.A.045`) | **Strict Safety Case Boundary:** flagged only as Considerations for the ANSP SMS, never recorded as compliance evidence | [docs/standards/eu-2017-373.md](docs/standards/eu-2017-373.md) |
+| **Regulation (EU) 2023/1768** | Equipment conformity assessment (`SoC` / `DDC` / certificates) | Equipment-level only; paired with 2017/373 for operational integration | [docs/standards/eu-2023-1768.md](docs/standards/eu-2023-1768.md) |
+| **Regulation (EU) 2023/1769** | Design & Production Organisation (DPO) design authority obligations | Supplier/DPO scope; paired with ISO 55001 & IEC 62402 for ANSP investment/OMP | [docs/standards/eu-2023-1769.md](docs/standards/eu-2023-1769.md) |
+| **Regulation (EU) 2023/203** | Information Security Management System (Part-IS) for unsupported OS/software | Cybersecurity scope only; paired with SD-22 & IEC 60300 for hardware/spares | [docs/standards/eu-2023-203.md](docs/standards/eu-2023-203.md) |
+
+---
+
+## Verification & Test Scenarios
+
+End-to-end functional, governance, and boundary test scenarios are documented in [TEST_SCENARIOS.md](TEST_SCENARIOS.md).
