@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { AlertTriangle, ClipboardCheck, Download, HelpCircle, Loader2, Settings, Sparkles, Upload, X } from "lucide-react";
+import { AlertTriangle, ClipboardCheck, Download, FolderPlus, HelpCircle, Loader2, Settings, Sparkles, Upload, X } from "lucide-react";
 import { api } from "./services/api";
 import { LeftRail } from "./components/LeftRail";
 import { DashboardView } from "./components/DashboardView";
@@ -16,14 +16,23 @@ import { ReportsView } from "./components/ReportsView";
 import { LibraryView } from "./components/LibraryView";
 import { AdminAuditView } from "./components/AdminAuditView";
 import { AiAssistantDrawer } from "./components/AiAssistantDrawer";
+import { BlankPortfolioWizardModal } from "./components/BlankPortfolioWizardModal";
 import { GuideModal } from "./components/GuideModal";
 import { ReviewSignOffModal } from "./components/ReviewSignOffModal";
 import { SettingsModal } from "./components/SettingsModal";
-import type { AiMode, AppSettings, NavSection, WorkspaceBundle } from "./types/cns";
+import type {
+  AiMode,
+  AppSettings,
+  BlankPortfolioWizardPayload,
+  NavSection,
+  PortfolioRegistry,
+  WorkspaceBundle,
+} from "./types/cns";
 
 export function App() {
   const [bundle, setBundle] = useState<WorkspaceBundle | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [portfolioRegistry, setPortfolioRegistry] = useState<PortfolioRegistry | null>(null);
   const [activeNav, setActiveNav] = useState<NavSection>("dashboard");
   const [busy, setBusy] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
@@ -32,11 +41,17 @@ export function App() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   const loadAll = useCallback(async () => {
-    const [b, s] = await Promise.all([api.getWorkspaceBundle(), api.getSettings()]);
+    const [b, s, reg] = await Promise.all([
+      api.getWorkspaceBundle(),
+      api.getSettings(),
+      api.listPortfolios(),
+    ]);
     setBundle(b);
     setSettings(s);
+    setPortfolioRegistry(reg);
   }, []);
 
   useEffect(() => {
@@ -50,6 +65,29 @@ export function App() {
     } catch (err) {
       setActionError(String(err));
     }
+  };
+
+  const handleSwitchPortfolio = async (portfolioId: string) => {
+    setActionError(null);
+    try {
+      const [b, reg] = await Promise.all([
+        api.switchPortfolio(portfolioId),
+        api.listPortfolios(),
+      ]);
+      setBundle(b);
+      setPortfolioRegistry(reg);
+    } catch (err) {
+      setActionError(String(err));
+    }
+  };
+
+  const handleCreateBlankPortfolio = async (payload: BlankPortfolioWizardPayload) => {
+    setActionError(null);
+    const b = await api.createBlankPortfolio(payload);
+    const reg = await api.listPortfolios();
+    setBundle(b);
+    setPortfolioRegistry(reg);
+    setActiveNav("dashboard");
   };
 
   const handleLoadSample = async () => {
@@ -133,7 +171,31 @@ export function App() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          {portfolioRegistry && (
+            <div className="inline-flex items-center gap-1">
+              <select
+                value={portfolioRegistry.activePortfolioId}
+                onChange={(e) => handleSwitchPortfolio(e.target.value)}
+                className="px-2.5 py-1 rounded-md border border-stone-300 bg-stone-50 text-[11px] font-semibold text-stone-800 max-w-[180px]"
+                title="Switch active CNS portfolio"
+              >
+                {portfolioRegistry.portfolios.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    Portfolio: {p.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => setWizardOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-stone-300 bg-white text-stone-800 text-[11px] font-medium hover:bg-stone-100"
+                title="Start a new blank portfolio using the setup wizard"
+              >
+                <FolderPlus className="w-3.5 h-3.5 text-amber-600" /> New Blank
+              </button>
+            </div>
+          )}
           {settings && (
             <button
               type="button"
@@ -404,6 +466,11 @@ export function App() {
       )}
 
       <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <BlankPortfolioWizardModal
+        open={wizardOpen}
+        onClose={() => setWizardOpen(false)}
+        onCreate={handleCreateBlankPortfolio}
+      />
       <ReviewSignOffModal
         open={reviewModalOpen}
         reviews={bundle.triggeredReviews}

@@ -3,10 +3,10 @@ use crate::db::Database;
 use crate::gemini;
 use crate::lm_studio;
 use crate::models::{
-    AppSettings, AssetDependency, AttachedFile, BackupInfo, CnsAsset, CnsDomainDef, CnsLocation,
-    ConsiderationItem, EquipmentType, EvidenceClaim, EvidenceRecord, GovernanceDecision,
-    InterventionAction,
-    MeetingMinute, MeetingSearchResult, MethodologyVersion, ObsolescenceAssessment, OmpPolicy,
+    AppSettings, AssetDependency, AttachedFile, BackupInfo, BlankPortfolioWizardPayload,
+    CnsAsset, CnsDomainDef, CnsLocation, ConsiderationItem, EquipmentType, EvidenceClaim,
+    EvidenceRecord, GovernanceDecision, InterventionAction, MeetingMinute, MeetingSearchResult,
+    MethodologyVersion, ObsolescenceAssessment, OmpPolicy, PortfolioInfo, PortfolioRegistry,
     RegUpdateQueueItem, RegulatoryApplicability, RegulatorySource, ResolutionOption,
     SaveSettingsPayload, ScoringConfig, WorkspaceBundle,
 };
@@ -15,13 +15,65 @@ use crate::sample_syldavia;
 use crate::security;
 use chrono::Utc;
 use sha2::{Digest, Sha256};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::State;
 use uuid::Uuid;
 
 pub struct AppState {
     pub db: Mutex<Database>,
+    pub data_dir: PathBuf,
+}
+
+pub fn load_or_init_registry(data_dir: &Path) -> Result<PortfolioRegistry, String> {
+    std::fs::create_dir_all(data_dir).map_err(|e| e.to_string())?;
+    let reg_path = data_dir.join("portfolios.json");
+    if reg_path.exists() {
+        let raw = std::fs::read_to_string(&reg_path).map_err(|e| e.to_string())?;
+        if let Ok(reg) = serde_json::from_str::<PortfolioRegistry>(&raw) {
+            if !reg.portfolios.is_empty() {
+                return Ok(reg);
+            }
+        }
+    }
+    let reg = PortfolioRegistry {
+        active_portfolio_id: "default".to_string(),
+        portfolios: vec![PortfolioInfo {
+            id: "default".to_string(),
+            name: "Default Portfolio".to_string(),
+            organisation: "ANSP".to_string(),
+            description: "Primary CNS Lifecycle Assurance workspace".to_string(),
+            db_file: "cns_assurance.sqlite".to_string(),
+            created_at: Utc::now().to_rfc3339(),
+        }],
+    };
+    save_registry(data_dir, &reg)?;
+    Ok(reg)
+}
+
+fn save_registry(data_dir: &Path, reg: &PortfolioRegistry) -> Result<(), String> {
+    let reg_path = data_dir.join("portfolios.json");
+    let json = serde_json::to_string_pretty(reg).map_err(|e| e.to_string())?;
+    std::fs::write(&reg_path, json).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn copy_user_settings(from_db: &Database, to_db: &Database) {
+    for key in [
+        "provider",
+        "gemini_model",
+        "lm_studio_url",
+        "lm_studio_model",
+        "strict_offline",
+        "active_role",
+        "gemini_api_key",
+    ] {
+        if to_db.get_setting(key).is_none() {
+            if let Some(val) = from_db.get_setting(key) {
+                let _ = to_db.set_setting(key, &val);
+            }
+        }
+    }
 }
 
 fn require_write_role(db: &Database) -> Result<String, String> {
@@ -1093,5 +1145,137 @@ pub fn import_dataset_json(
         &format!("Imported JSON dataset ({} assets, {} locations) from {}", bundle.assets.len(), bundle.locations.len(), source_path),
         &hash,
     )?;
+    db.get_workspace_bundle()
+}
+
+#[tauri::command]
+pub fn list_portfolios(state: State<AppState>) -> Result<PortfolioRegistry, String> {
+    load_or_init_registry(&state.data_dir)
+}
+
+#[tauri::command]
+pub fn switch_portfolio(
+    state: State<AppState>,
+    portfolio_id: String,
+) -> Result<WorkspaceBundle, String> {
+    let mut reg = load_or_init_registry(&state.data_dir)?;
+    let target = reg
+        .portfolios
+        .iter()
+        .find(|p| p.id == portfolio_id)
+        .cloned()
+        .ok_or_else(|| "Portfolio not found".to_string())?;
+    let mut db = state.db.lock().map_err(|e| e.to_string())?;
+    let next_db = Database::new(&state.data_dir.join(&target.db_file))?;
+    copy_user_settings(&db, &next_db);
+    *db = next_db;
+    reg.active_portfolio_id = portfolio_id;
+    save_registry(&state.data_dir, &reg)?;
+    db.get_workspace_bundle()
+}
+
+#[tauri::command]
+pub fn create_blank_portfolio(
+    state: State<AppState>,
+    payload: BlankPortfolioWizardPayload,
+) -> Result<WorkspaceBundle, String> {
+    if payload.name.trim().is_empty() {
+        return Err("Portfolio name is required.".to_string());
+    }
+    let mut reg = load_or_init_registry(&state.data_dir)?;
+    let id = Uuid::new_v4().to_string();
+    let db_file = format!("portfolios/{}/cns_assurance.sqlite", id);
+    let mut db = state.db.lock().map_err(|e| e.to_string())?;
+    let role = require_write_role(&db)?;
+    let next_db = Database::new(&state.data_dir.join(&db_file))?;
+    copy_user_settings(&db, &next_db);
+
+    next_db.save_omp_policy(&OmpPolicy {
+        cadence_months: payload.omp_cadence_months.max(1),
+        scope: if payload.omp_scope.trim().is_empty() {
+            format!("{} CNS Infrastructure", payload.organisation.trim())
+        } else {
+            payload.omp_scope.trim().to_string()
+        },
+        owner: if payload.omp_owner.trim().is_empty() {
+            "Obsolescence Manager".to_string()
+        } else {
+            payload.omp_owner.trim().to_string()
+        },
+        last_reviewed: Utc::now().format("%Y-%m-%d").to_string(),
+    })?;
+
+    if !payload.domains.is_empty() {
+        next_db
+            .conn
+            .execute("DELETE FROM cns_domains", [])
+            .map_err(|e| e.to_string())?;
+        for dom in &payload.domains {
+            next_db.upsert_cns_domain(dom)?;
+        }
+    }
+    if let Some(loc) = &payload.first_location {
+        next_db.upsert_cns_location(loc)?;
+    }
+    if let Some(eq) = &payload.first_equipment_type {
+        next_db.upsert_equipment_type(eq)?;
+    }
+    if let Some(asset) = &payload.first_asset {
+        next_db.upsert_asset(asset)?;
+    }
+
+    next_db.log_audit(
+        &role,
+        "human",
+        "PORTFOLIO_CREATED",
+        &id,
+        &format!("Created blank portfolio '{}' ({})", payload.name.trim(), payload.organisation.trim()),
+        "",
+    )?;
+
+    reg.portfolios.push(PortfolioInfo {
+        id: id.clone(),
+        name: payload.name.trim().to_string(),
+        organisation: payload.organisation.trim().to_string(),
+        description: payload.description.trim().to_string(),
+        db_file,
+        created_at: Utc::now().to_rfc3339(),
+    });
+    reg.active_portfolio_id = id;
+    save_registry(&state.data_dir, &reg)?;
+    *db = next_db;
+    db.get_workspace_bundle()
+}
+
+#[tauri::command]
+pub fn delete_portfolio(
+    state: State<AppState>,
+    portfolio_id: String,
+) -> Result<WorkspaceBundle, String> {
+    let mut reg = load_or_init_registry(&state.data_dir)?;
+    if reg.portfolios.len() <= 1 {
+        return Err("Cannot delete the last remaining portfolio.".to_string());
+    }
+    let idx = reg
+        .portfolios
+        .iter()
+        .position(|p| p.id == portfolio_id)
+        .ok_or_else(|| "Portfolio not found".to_string())?;
+    let removed = reg.portfolios.remove(idx);
+
+    let mut db = state.db.lock().map_err(|e| e.to_string())?;
+    if reg.active_portfolio_id == portfolio_id {
+        let fallback = reg.portfolios[0].clone();
+        let next_db = Database::new(&state.data_dir.join(&fallback.db_file))?;
+        copy_user_settings(&db, &next_db);
+        *db = next_db;
+        reg.active_portfolio_id = fallback.id;
+    }
+    save_registry(&state.data_dir, &reg)?;
+
+    if removed.id != "default" {
+        let folder = state.data_dir.join("portfolios").join(&removed.id);
+        let _ = std::fs::remove_dir_all(folder);
+    }
     db.get_workspace_bundle()
 }

@@ -23,9 +23,20 @@ pub fn run() {
                 .path()
                 .app_data_dir()
                 .unwrap_or_else(|_| std::path::PathBuf::from("."));
-            let db_path = data_dir.join("cns_assurance.sqlite");
+            let reg = commands::load_or_init_registry(&data_dir)
+                .expect("Failed to load portfolio registry");
+            let active_rel = reg
+                .portfolios
+                .iter()
+                .find(|p| p.id == reg.active_portfolio_id)
+                .map(|p| p.db_file.clone())
+                .unwrap_or_else(|| "cns_assurance.sqlite".to_string());
+            let db_path = data_dir.join(active_rel);
             let db = Database::new(&db_path).expect("Failed to initialize SQLite database");
-            app.manage(AppState { db: Mutex::new(db) });
+            app.manage(AppState {
+                db: Mutex::new(db),
+                data_dir,
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -73,6 +84,10 @@ pub fn run() {
             commands::clear_workspace_dataset,
             commands::export_dataset_json,
             commands::import_dataset_json,
+            commands::list_portfolios,
+            commands::switch_portfolio,
+            commands::create_blank_portfolio,
+            commands::delete_portfolio,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

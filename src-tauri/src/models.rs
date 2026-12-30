@@ -512,3 +512,36 @@ pub struct BackupInfo {
     pub size_bytes: u64,
     pub created_at: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PortfolioInfo {
+    pub id: String,
+    pub name: String,
+    pub organisation: String,
+    pub description: String,
+    pub db_file: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PortfolioRegistry {
+    pub active_portfolio_id: String,
+    pub portfolios: Vec<PortfolioInfo>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BlankPortfolioWizardPayload {
+    pub name: String,
+    pub organisation: String,
+    pub description: String,
+    pub omp_owner: String,
+    pub omp_cadence_months: i32,
+    pub omp_scope: String,
+    pub domains: Vec<CnsDomainDef>,
+    pub first_location: Option<CnsLocation>,
+    pub first_equipment_type: Option<EquipmentType>,
+    pub first_asset: Option<CnsAsset>,
+}

@@ -4,6 +4,7 @@ import type {
   AppSettings,
   AssetDependency,
   BackupInfo,
+  BlankPortfolioWizardPayload,
   CnsAsset,
   CnsDomainDef,
   CnsLocation,
@@ -18,6 +19,7 @@ import type {
   MethodologyVersion,
   ObsolescenceAssessment,
   OmpPolicy,
+  PortfolioRegistry,
   RegulatoryApplicability,
   RegulatorySource,
   ResolutionOption,
@@ -142,4 +144,12 @@ export const api = {
 
   createBackup: () => invoke<BackupInfo>("create_backup"),
   listBackups: () => invoke<BackupInfo[]>("list_backups"),
+
+  listPortfolios: () => invoke<PortfolioRegistry>("list_portfolios"),
+  switchPortfolio: (portfolioId: string) =>
+    invoke<WorkspaceBundle>("switch_portfolio", { portfolioId }),
+  createBlankPortfolio: (payload: BlankPortfolioWizardPayload) =>
+    invoke<WorkspaceBundle>("create_blank_portfolio", { payload }),
+  deletePortfolio: (portfolioId: string) =>
+    invoke<WorkspaceBundle>("delete_portfolio", { portfolioId }),
 };

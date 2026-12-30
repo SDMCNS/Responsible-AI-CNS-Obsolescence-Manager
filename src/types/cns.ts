@@ -450,3 +450,30 @@ export interface BackupInfo {
   sizeBytes: number;
   createdAt: string;
 }
+
+export interface PortfolioInfo {
+  id: string;
+  name: string;
+  organisation: string;
+  description: string;
+  dbFile: string;
+  createdAt: string;
+}
+
+export interface PortfolioRegistry {
+  activePortfolioId: string;
+  portfolios: PortfolioInfo[];
+}
+
+export interface BlankPortfolioWizardPayload {
+  name: string;
+  organisation: string;
+  description: string;
+  ompOwner: string;
+  ompCadenceMonths: number;
+  ompScope: string;
+  domains: CnsDomainDef[];
+  firstLocation: CnsLocation | null;
+  firstEquipmentType: EquipmentType | null;
+  firstAsset: CnsAsset | null;
+}
