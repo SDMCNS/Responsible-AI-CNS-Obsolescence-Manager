@@ -17,12 +17,19 @@
 
 ![Dependency and Risk Mapping](screenshots/Dependency%20and%20risk%20mapping.png)
 
-### 2. Configurable CNS Domains, Locations, Equipment Types & Asset Hierarchy
+### 2. Multi-Portfolio Switching, Blank Portfolio Wizard & Configurable Hierarchy
+- **Isolated Multi-Portfolio Workspaces:** Switch between independent CNS portfolios from the header bar; each portfolio maintains its own isolated SQLite database, evidence repository, and backup history while preserving your active RBAC role and AI settings.
+- **4-Step Blank Portfolio Wizard:** Click **New Blank** in the header to launch a guided setup wizard covering:
+  1. *Portfolio Identity & OMP Baseline* (name, organisation/ANSP, OMP owner, review cadence, and scope)
+  2. *CNS Domains* (select standard domains or add custom ones)
+  3. *First Location* (optional site/ACC/airport with optional lat/lon/altitude)
+  4. *First Equipment Type & Deployed Asset* (optional initial equipment baseline and deployed instance)
 - **Equipment Types & Deployed Instances:** Separate **Equipment Types** (shared risk, assessment, and review baselines) from **Deployed Asset Instances** across sites.
-- **User-Definable Domains:** Pre-seeded with *Ground-Ground Comms*, *Air-Ground Comms*, *Data Comms*, *Networks*, *Navigation*, *Surveillance*, and *Supporting Infrastructure*, with full create/edit/delete support.
-- **User-Definable Locations:** Supports *Control Centres*, *Airports*, *Radar Sites*, *Main/Fallback A/G Sites*, *Adjacent FIRs*, and *Network Nodes* with optional **Latitude**, **Longitude**, and **Altitude (m)** coordinates.
+- **User-Definable Domains & Locations:** Pre-seeded with standard CNS domains and configurable locations (*Control Centres*, *Airports*, *Radar Sites*, *Main/Fallback A/G Sites*, *Adjacent FIRs*, *Network Nodes*) with optional **Latitude**, **Longitude**, and **Altitude (m)** coordinates.
 - **Main Assets, Sub-Parts & Common-Mode Detection:** Assets belong to a domain, link to one or more locations, support parent/sub-part hierarchies, and automatically surface shared/common-mode dependencies.
 - **Orphaned Equipment Review Queue:** Deleting a domain or location orphans affected assets into a review queue so they can be reassigned or removed safely.
+
+![Blank Portfolio Setup Wizard](screenshots/portfolio%20wizard.png)
 
 ![Domains and Locations View](screenshots/Domains%20and%20locations%20view.png)
 
