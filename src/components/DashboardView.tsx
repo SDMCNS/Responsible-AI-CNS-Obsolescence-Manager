@@ -4,6 +4,7 @@ import {
   LIFECYCLE_STATUSES,
 } from "../data/frameworksAndRegs";
 import type { NavSection, WorkspaceBundle } from "../types/cns";
+import { RiskHeatmap } from "./RiskHeatmap";
 import { HelpTip } from "./shared/HelpTip";
 
 interface DashboardViewProps {
@@ -93,6 +94,15 @@ export function DashboardView({ bundle, onNavigate }: DashboardViewProps) {
           </button>
         ))}
       </div>
+
+      {/* 2-Axis Visual Risk Heatmap */}
+      <RiskHeatmap
+        equipmentTypes={equipmentTypes}
+        assets={assets}
+        assessments={assessments}
+        considerations={considerations}
+        onNavigate={onNavigate}
+      />
 
       {/* B. Lifecycle Exposure & C. Intervention Horizon */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
