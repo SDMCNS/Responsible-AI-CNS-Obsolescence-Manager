@@ -1,0 +1,22 @@
+# Dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/WixTools/
+
+# Local SQLite databases & evidence files
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+evidence_files/
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
