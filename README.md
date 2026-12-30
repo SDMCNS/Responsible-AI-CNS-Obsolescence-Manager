@@ -31,6 +31,8 @@
 
 ![Blank Portfolio Setup Wizard](screenshots/portfolio%20wizard.png)
 
+![Equipment Types Tracker](screenshots/Equipment%20types%20tracker.png)
+
 ![Domains and Locations View](screenshots/Domains%20and%20locations%20view.png)
 
 ### 3. Evidence Library & Original File Attachments
@@ -46,6 +48,8 @@
 - **Deterministic Prioritisation & Immutable Versioning:** Computes `R = C × E × T × M` (or configurable weighted sum) and deterministic readiness completeness in Rust; `Approved` assessments are locked and amendments create `v+1` while marking prior versions `Superseded`.
 - **Triggered Reviews & Persistent Footer Banner:** Automatically flags required reviews (Lifecycle Exposure, Periodic Assessment, Regulatory Update, Post-Intervention, or manual Periodic OMP) in a persistent footer banner until signed off with SQLite record verification.
 
+![Obsolescence Assessment Workbench](screenshots/Assessment%20workbench.png)
+
 ![Considerations and Uncertainty Tracker](screenshots/considerations%20and%20uncertainty%20tracker.png)
 
 ![Triggered Review Sign-Off Modal](screenshots/Triggered%20review%20modal.png)
@@ -57,6 +61,8 @@
 - **Templated Meeting Minutes (Okapi BM25 Search):** Timestamped minutes for *Obsolescence Review Board (ORB)*, *Safety & Regulatory Change*, *Design Authority & Supplier*, and *Executive Portfolio Governance* with Okapi BM25 ranked search.
 - **Frameworks, OMP Policy & EU 2017/373 Boundary:** Version-controlled standards/regulations, OMP policy record, and explicit separation of Regulation (EU) 2017/373 (tracked as Safety Case considerations rather than compliance evidence).
 - **Tamper-Evident Audit Log & Guided Process Map:** Hash-chained append-only audit log and an interactive best-practice obsolescence management process guide.
+
+![9-Category Lifecycle Cost & Options Tracker](screenshots/9%20option%20tracker.png)
 
 ![Options and Decisions Tracker](screenshots/Options%20and%20decisions%20tracker.png)
 
