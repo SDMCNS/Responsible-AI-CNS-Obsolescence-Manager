@@ -127,3 +127,7 @@ No single standard covers all technical, supply-chain, safety, cybersecurity, fi
 ## Verification & Test Scenarios
 
 End-to-end functional, governance, and boundary test scenarios are documented in [TEST_SCENARIOS.md](TEST_SCENARIOS.md).
+
+## Executive Overview
+
+A plain-English one-page summary of how the tool helps a CNS Obsolescence Manager is available in [ONE_PAGER.md](ONE_PAGER.md).
