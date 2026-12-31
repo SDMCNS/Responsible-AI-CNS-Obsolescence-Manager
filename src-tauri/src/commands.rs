@@ -983,7 +983,8 @@ pub async fn run_cns_ai_challenge(
         &model_label,
     );
     let (raw, model_used) = call_ai(&settings, &sys, &usr).await?;
-    let obs = orchestrator::parse_observations_from_ai(&raw, &mode, target_asset_id, &model_used)?;
+    let obs =
+        orchestrator::parse_observations_from_ai(&raw, &mode, target_asset_id, &model_used, &bundle)?;
 
     let db = state.db.lock().map_err(|e| e.to_string())?;
     db.insert_ai_observations(&obs)?;
