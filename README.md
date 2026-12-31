@@ -10,10 +10,13 @@
 
 ### 1. Portfolio Dashboard & Dependency / Risk Map
 - **Consolidated Overview:** Tracks CNS assets, equipment types, assessed vs. unassessed coverage, critical/high exposure counts, lifecycle support distribution, intervention horizons, open regulatory items, and management attention items—all clickable to drill down to underlying records.
+- **2-Axis Visual Risk Heatmap:** Plot Equipment Types across **Lifecycle Status × Obsolescence Exposure** or **Consequence (`C`) × Exposure (`E`)**, hover any badge for instant metrics (`R-Index`, deployed count, shared risks), and click through to inspect the full record.
 - **No Composite Safety Score:** Deliberately avoids computing an overall organisational safety score from obsolescence data; safety risk remains within the ANSP Safety Management System (SMS).
 - **Filterable Dependency & Risk Map:** Group assets by **CNS Domain**, **Location**, or **Risk Level**, filter by domain, location, risk tier, or sub-parts, and inspect upstream/downstream dependencies.
 
 ![Portfolio Dashboard](screenshots/Portfolio%20view.png)
+
+![2-Axis Equipment Risk Heatmap](screenshots/dashboard%20heatmap.png)
 
 ![Dependency and Risk Mapping](screenshots/Dependency%20and%20risk%20mapping.png)
 
