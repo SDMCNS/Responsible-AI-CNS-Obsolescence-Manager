@@ -127,6 +127,9 @@ export const api = {
     invoke<WorkspaceBundle>("run_cns_ai_challenge", { mode, targetAssetId }),
   updateAiDisposition: (id: string, disposition: string, rationale: string) =>
     invoke<WorkspaceBundle>("update_ai_disposition", { id, disposition, rationale }),
+  deleteAiObservation: (id: string) =>
+    invoke<WorkspaceBundle>("delete_ai_observation", { id }),
+  clearAiObservations: () => invoke<WorkspaceBundle>("clear_ai_observations"),
 
   exportReportFile: (destPath: string, reportTitle: string, content: string) =>
     invoke<string>("export_report_file", { destPath, reportTitle, content }),

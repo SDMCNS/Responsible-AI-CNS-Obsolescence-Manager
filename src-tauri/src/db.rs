@@ -1632,6 +1632,20 @@ impl Database {
         Ok(())
     }
 
+    pub fn delete_ai_observation(&self, id: &str) -> Result<(), String> {
+        self.conn
+            .execute("DELETE FROM ai_observations WHERE id = ?1", params![id])
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn clear_ai_observations(&self) -> Result<(), String> {
+        self.conn
+            .execute("DELETE FROM ai_observations", [])
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
     pub fn get_setting(&self, key: &str) -> Option<String> {
         self.conn.query_row("SELECT value FROM app_settings WHERE key = ?1", params![key], |r| r.get(0)).ok()
     }

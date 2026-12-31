@@ -432,6 +432,12 @@ export function App() {
           onUpdateDisposition={(id, disp, rat) =>
             runMutation(() => api.updateAiDisposition(id, disp, rat))
           }
+          onDeleteObservation={(id) =>
+            runMutation(() => api.deleteAiObservation(id))
+          }
+          onClearObservations={() =>
+            runMutation(() => api.clearAiObservations())
+          }
         />
       </div>
 

@@ -1021,6 +1021,41 @@ pub fn update_ai_disposition(
 }
 
 #[tauri::command]
+pub fn delete_ai_observation(
+    state: State<AppState>,
+    id: String,
+) -> Result<WorkspaceBundle, String> {
+    let db = state.db.lock().map_err(|e| e.to_string())?;
+    let role = require_write_role(&db)?;
+    db.delete_ai_observation(&id)?;
+    db.log_audit(
+        &role,
+        "human",
+        "AI_OBSERVATION_DELETED",
+        &id,
+        "Removed AI observation from review drawer",
+        "",
+    )?;
+    db.get_workspace_bundle()
+}
+
+#[tauri::command]
+pub fn clear_ai_observations(state: State<AppState>) -> Result<WorkspaceBundle, String> {
+    let db = state.db.lock().map_err(|e| e.to_string())?;
+    let role = require_write_role(&db)?;
+    db.clear_ai_observations()?;
+    db.log_audit(
+        &role,
+        "human",
+        "AI_OBSERVATIONS_CLEARED",
+        "ai_observations",
+        "Cleared all AI observations from review drawer",
+        "",
+    )?;
+    db.get_workspace_bundle()
+}
+
+#[tauri::command]
 pub fn export_report_file(
     state: State<AppState>,
     dest_path: String,

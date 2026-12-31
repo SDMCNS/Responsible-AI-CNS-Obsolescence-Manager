@@ -75,6 +75,8 @@ pub fn run() {
             commands::search_meeting_minutes_bm25,
             commands::run_cns_ai_challenge,
             commands::update_ai_disposition,
+            commands::delete_ai_observation,
+            commands::clear_ai_observations,
             commands::export_report_file,
             commands::get_settings,
             commands::save_settings,

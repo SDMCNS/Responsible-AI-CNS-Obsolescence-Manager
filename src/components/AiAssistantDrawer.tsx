@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, Play, ShieldAlert, Sparkles } from "lucide-react";
+import { Loader2, Play, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
 import type { AiMode, AiObservation, CnsAsset } from "../types/cns";
 import { HelpTip } from "./shared/HelpTip";
 
@@ -14,6 +14,8 @@ interface AiAssistantDrawerProps {
     disposition: string,
     rationale: string,
   ) => Promise<void>;
+  onDeleteObservation: (id: string) => Promise<void>;
+  onClearObservations: () => Promise<void>;
 }
 
 const AI_MODES: Array<{ value: AiMode; label: string }> = [
@@ -40,6 +42,8 @@ export function AiAssistantDrawer({
   lastError,
   onRunChallenge,
   onUpdateDisposition,
+  onDeleteObservation,
+  onClearObservations,
 }: AiAssistantDrawerProps) {
   const [mode, setMode] = useState<AiMode>("evidence_challenge");
   const [targetAssetId, setTargetAssetId] = useState<string>("");
@@ -118,6 +122,16 @@ export function AiAssistantDrawer({
           <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
           Observations ({openCount} open / {observations.length} total)
         </span>
+        {observations.length > 0 && (
+          <button
+            type="button"
+            onClick={onClearObservations}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-stone-200 bg-stone-50 text-[10px] font-medium text-stone-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
+            title="Clear all AI observations"
+          >
+            <Trash2 className="w-3 h-3" /> Clear All
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
@@ -143,7 +157,17 @@ export function AiAssistantDrawer({
                   <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-semibold">
                     {o.mode.replace(/_/g, " ")}
                   </span>
-                  <span className="text-[10px] font-mono text-stone-400">{o.modelUsed}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono text-stone-400">{o.modelUsed}</span>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteObservation(o.id)}
+                      className="p-0.5 text-stone-400 hover:text-rose-600"
+                      title="Delete this observation"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-1 text-[11px]">
