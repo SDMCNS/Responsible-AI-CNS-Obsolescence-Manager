@@ -22,7 +22,9 @@ pub async fn generate_content(
             }
         ],
         "generationConfig": {
-            "temperature": 0.2
+            "temperature": 0.2,
+            "maxOutputTokens": 8192,
+            "responseMimeType": "application/json"
         }
     });
 
@@ -41,10 +43,18 @@ pub async fn generate_content(
     }
 
     let val: serde_json::Value = resp.json().await.map_err(|e| e.to_string())?;
-    let text = val["candidates"][0]["content"]["parts"][0]["text"]
-        .as_str()
-        .ok_or_else(|| "Gemini returned no text content.".to_string())?
-        .to_string();
+    let parts = val["candidates"][0]["content"]["parts"]
+        .as_array()
+        .ok_or_else(|| "Gemini returned no content parts.".to_string())?;
+    let text: String = parts
+        .iter()
+        .filter(|p| p.get("thought").and_then(|t| t.as_bool()) != Some(true))
+        .filter_map(|p| p.get("text").and_then(|t| t.as_str()))
+        .collect::<Vec<_>>()
+        .join("");
+    if text.trim().is_empty() {
+        return Err("Gemini returned no text content.".to_string());
+    }
 
     Ok(text)
 }

@@ -15,7 +15,8 @@ pub async fn chat_completion(
             { "role": "system", "content": system_prompt },
             { "role": "user", "content": user_prompt }
         ],
-        "temperature": 0.2
+        "temperature": 0.2,
+        "max_tokens": 4096
     });
 
     let client = reqwest::Client::new();
