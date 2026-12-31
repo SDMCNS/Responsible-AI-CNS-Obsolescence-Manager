@@ -79,7 +79,13 @@
 
 ![Easy to Follow Process Map](screenshots/Easy%20to%20follow%20process%20map.png)
 
-### 6. Syldavia (SANS) Coastal ANSP Sample Portfolio
+### 6. Non-Editorial AI Analytical Assistant & Evidence Challenge
+- **Six Structured Challenge Modes:** Run **Evidence Challenge**, **Lifecycle Challenge**, **Safety & Operational Challenge**, **Regulatory & Design Authority Challenge**, **Mitigation Strategy Challenge**, or **Hostile but Fair Review** across the full portfolio or a single asset.
+- **Evidence Challenge:** Audits whether claims are backed by verified, current, authoritative sources—flagging uncorroborated supplier statements, expired notices, or conclusions stretched beyond what the evidence actually proves.
+- **Strict Boundaries & Local-First Control:** Operates on read-only `<UNTRUSTED_*>` snapshots using human-readable identifiers, never modifies records or declares safety/compliance, requires explicit human disposition with rationale (with delete and Clear All controls), and supports **LM Studio** plus **Strict Offline Mode**.
+- **Full AI Scope & Limits:** See [docs/AI_OVERVIEW.md](docs/AI_OVERVIEW.md).
+
+### 7. Syldavia (SANS) Coastal ANSP Sample Portfolio
 Click **Load Syldavia Sample** in the header to load a complete coastal European sample dataset featuring **3 Control Centres**, **3 Adjacent FIRs**, **6 Airports (VOR/DME + ILS)**, **9 Radars**, **6 Main + 3 Fallback A/G Sites**, **18 Airband Frequencies**, shared **VxWorks 5.5 / BC635PCI** common-mode dependencies, assessments, options, decisions, and meeting minutes.
 
 ---

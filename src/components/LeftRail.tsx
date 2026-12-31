@@ -1,5 +1,4 @@
 import {
-  Activity,
   AlertTriangle,
   BookOpen,
   Box,
@@ -22,8 +21,6 @@ interface LeftRailProps {
 }
 
 export function LeftRail({ active, bundle, onSelect }: LeftRailProps) {
-  const openObs = bundle.aiObservations.filter((o) => o.disposition === "Open").length;
-
   const items: Array<{
     id: NavSection;
     label: string;
@@ -85,7 +82,7 @@ export function LeftRail({ active, bundle, onSelect }: LeftRailProps) {
   ];
 
   return (
-    <aside className="w-60 shrink-0 bg-white border-r border-stone-200 flex flex-col justify-between select-none">
+    <aside className="w-60 shrink-0 bg-white border-r border-stone-200 flex flex-col select-none">
       <div className="p-2.5 space-y-0.5 overflow-y-auto">
         <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-stone-400">
           CNS Assurance Modules
@@ -126,18 +123,6 @@ export function LeftRail({ active, bundle, onSelect }: LeftRailProps) {
             </button>
           );
         })}
-      </div>
-
-      <div className="p-3 border-t border-stone-200 bg-stone-50 text-[11px] text-stone-600 space-y-1">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 font-medium text-stone-800">
-            <Activity className="w-3.5 h-3.5 text-emerald-600" /> Local SQLite
-          </span>
-          <span className="text-[10px] text-stone-500">{openObs} AI open</span>
-        </div>
-        <p className="text-[10px] text-stone-500 leading-snug">
-          Evidence-led CNS lifecycle management & governance.
-        </p>
       </div>
     </aside>
   );
