@@ -15,29 +15,42 @@ export function SettingsModal({ open, onClose, onSaved }: SettingsModalProps) {
   const [apiKey, setApiKey] = useState("");
   const [backups, setBackups] = useState<BackupInfo[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    api.getSettings().then(setSettings).catch(console.error);
+    setNotice(null);
+    setError(null);
+    api.getSettings().then(setSettings).catch((err) => setError(String(err)));
     api.listBackups().then(setBackups).catch(console.error);
   }, [open]);
 
   if (!open || !settings) return null;
 
   const save = async () => {
-    const updated = await api.saveSettings({
-      provider: settings.provider,
-      geminiModel: settings.geminiModel,
-      lmStudioUrl: settings.lmStudioUrl,
-      lmStudioModel: settings.lmStudioModel,
-      strictOffline: settings.strictOffline,
-      activeRole: settings.activeRole,
-      geminiApiKey: apiKey || undefined,
-    });
-    setSettings(updated);
-    setApiKey("");
-    setNotice("Settings saved securely.");
-    onSaved?.(updated);
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await api.saveSettings({
+        provider: settings.provider,
+        geminiModel: settings.geminiModel,
+        lmStudioUrl: settings.lmStudioUrl,
+        lmStudioModel: settings.lmStudioModel,
+        strictOffline: settings.strictOffline,
+        activeRole: settings.activeRole,
+        geminiApiKey: apiKey.trim() || undefined,
+      });
+      setSettings(updated);
+      setApiKey("");
+      setNotice(
+        updated.hasGeminiKey
+          ? "Settings saved securely (Gemini API key is configured)."
+          : "Settings saved."
+      );
+      onSaved?.(updated);
+    } catch (err) {
+      setError(String(err));
+    }
   };
 
   const backupNow = async () => {
@@ -60,6 +73,11 @@ export function SettingsModal({ open, onClose, onSaved }: SettingsModalProps) {
         </div>
 
         <div className="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto">
+          {error && (
+            <div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-rose-900">
+              {error}
+            </div>
+          )}
           {notice && (
             <div className="p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">
               {notice}
